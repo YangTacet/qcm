@@ -22,6 +22,8 @@
      (jamais réutilisé), semaine = date de la mise à jour.
    - Mettre à jour QCM_META.derniere_maj et QCM_META.semaine, puis le
      tableau « Contenu actuel » de la note QCM.md.
+   - Enfin, publier la version téléphone (https://yangtacet.github.io/qcm/) en lançant :
+     « Raphaël - Fichiers\_Outils\publier-qcm.ps1 » (copie + push GitHub).
    Format : { id, matiere, semaine, q, choix: [4 réponses], bonne: index 0-3,
               explication, source }
    (le jeu mélange l'ordre des réponses)
