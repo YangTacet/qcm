@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM Sup de pub</title>
+<meta name="theme-color" content="#14131a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QCM">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+<script src="questions.js"></script>
+<style>
+  :root { --bg:#14131a; --card:#1f1d29; --card2:#2a2738; --txt:#f1eff8; --mut:#a19db3;
+          --acc:#a970ff; --ok:#3ecf8e; --ko:#ff6b6b; --gold:#f5c451; --r:16px; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; background: radial-gradient(circle at 20% 0%, #2a1f45 0%, var(--bg) 55%); color:var(--txt); min-height:100vh; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 30px; letter-spacing:-.5px; }
+  h1 span { background: linear-gradient(90deg, var(--acc), #ff6fae, var(--gold)); -webkit-background-clip:text; color:transparent; }
+  .sub { color:var(--mut); margin:6px 0 22px; font-size:14px; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px; }
+  .chip { background:var(--card); padding:10px 14px; border-radius:12px; font-size:13px; color:var(--mut); }
+  .chip b { color:var(--txt); font-size:17px; display:block; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:1px; color:var(--mut); margin:22px 0 10px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap:10px; }
+  .mat { background:var(--card); border:2px solid transparent; border-radius:var(--r); padding:14px; cursor:pointer; transition:.15s; text-align:left; color:var(--txt); font:inherit; }
+  .mat:hover { transform:translateY(-2px); background:var(--card2); }
+  .mat.sel { border-color:var(--acc); background:var(--card2); }
+  .mat .e { font-size:24px; } .mat .n { font-weight:600; margin:6px 0 2px; } .mat .d { font-size:12px; color:var(--mut); }
+  .bar { height:5px; background:#00000040; border-radius:9px; margin-top:8px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--ok); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .pill { background:var(--card); border:2px solid transparent; color:var(--txt); padding:9px 16px; border-radius:99px; cursor:pointer; font:inherit; font-size:14px; }
+  .pill.sel { border-color:var(--acc); background:var(--card2); }
+  .go { margin-top:26px; width:100%; padding:16px; font-size:18px; font-weight:700; border:0; border-radius:var(--r); cursor:pointer; color:white; background:linear-gradient(90deg, var(--acc), #ff6fae); box-shadow:0 8px 30px #a970ff40; }
+  .go:hover { filter:brightness(1.1); } .go:disabled { opacity:.4; cursor:not-allowed; }
+  .ghost { background:var(--card2); box-shadow:none; }
+  /* quiz */
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-size:14px; color:var(--mut); }
+  .prog { height:8px; background:var(--card); border-radius:9px; overflow:hidden; margin-bottom:22px; } .prog i { display:block; height:100%; background:linear-gradient(90deg,var(--acc),#ff6fae); transition:.3s; }
+  .tag { display:inline-block; background:var(--card2); padding:5px 11px; border-radius:99px; font-size:12px; color:var(--mut); margin-bottom:12px; }
+  .q { font-size:22px; font-weight:600; line-height:1.35; margin-bottom:20px; }
+  .ans { display:flex; flex-direction:column; gap:10px; }
+  .a { text-align:left; background:var(--card); border:2px solid #ffffff10; color:var(--txt); padding:15px 16px; border-radius:14px; font:inherit; font-size:16px; cursor:pointer; transition:.12s; display:flex; gap:12px; align-items:center; }
+  .a:hover:not(:disabled) { border-color:var(--acc); transform:translateX(3px); }
+  .a .k { background:var(--card2); min-width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font-size:13px; color:var(--mut); }
+  .a.ok { border-color:var(--ok); background:#3ecf8e22; } .a.ko { border-color:var(--ko); background:#ff6b6b22; animation:shake .35s; }
+  .a:disabled { cursor:default; }
+  @keyframes shake { 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .fb { margin-top:16px; background:var(--card); border-radius:14px; padding:16px; border-left:4px solid var(--ok); display:none; }
+  .fb.ko { border-left-color:var(--ko); } .fb .t { font-weight:700; margin-bottom:6px; } .fb .s { color:var(--mut); font-size:12px; margin-top:8px; }
+  .combo { color:var(--gold); font-weight:700; }
+  .pop { position:fixed; left:50%; top:40%; transform:translate(-50%,-50%); font-size:42px; font-weight:800; pointer-events:none; animation:pop .8s forwards; color:var(--gold); text-shadow:0 4px 20px #0008; }
+  @keyframes pop { 0%{opacity:0;transform:translate(-50%,-30%) scale(.6)} 30%{opacity:1;transform:translate(-50%,-50%) scale(1.1)} 100%{opacity:0;transform:translate(-50%,-90%) scale(1)} }
+  /* fin */
+  .big { font-size:64px; font-weight:800; text-align:center; margin:10px 0; }
+  .msg { text-align:center; font-size:20px; margin-bottom:6px; } .pts { text-align:center; color:var(--gold); margin-bottom:20px; }
+  .miss { background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:8px; font-size:14px; }
+  .miss .g { color:var(--ok); margin-top:4px; }
+  .conf { position:fixed; top:-30px; font-size:24px; animation: fall linear forwards; pointer-events:none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+  .hide { display:none !important; }
+  .foot { color:var(--mut); font-size:12px; text-align:center; margin-top:30px; }
+  .lnk { color:var(--mut); background:none; border:0; cursor:pointer; text-decoration:underline; font:inherit; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== ACCUEIL ===== -->
+  <section id="home">
+    <h1>🎓 <span>QCM Sup de pub</span></h1>
+    <p class="sub" id="meta"></p>
+    <div class="stats" id="stats"></div>
+
+    <h2>1. Choisis ta matière</h2>
+    <div class="grid" id="mats"></div>
+
+    <h2>2. Nombre de questions</h2>
+    <div class="row" id="nbs"></div>
+
+    <h2>3. Mode</h2>
+    <div class="row" id="modes"></div>
+
+    <button class="go" id="start">C'est parti ! 🚀</button>
+    <p class="foot">Raccourcis : touches <b>1 2 3 4</b> pour répondre, <b>Entrée</b> pour passer à la suite.<br>
+      <button class="lnk" id="export">📤 Exporter mes résultats (avant la mise à jour du dimanche)</button> ·
+      <button class="lnk" id="reset">Réinitialiser mes statistiques</button></p>
+  </section>
+
+  <!-- ===== QUIZ ===== -->
+  <section id="quiz" class="hide">
+    <div class="top"><span id="qnum"></span><span><span id="streak"></span> · <b id="score">0</b> pts</span></div>
+    <div class="prog"><i id="progbar"></i></div>
+    <span class="tag" id="qtag"></span>
+    <div class="q" id="qtext"></div>
+    <div class="ans" id="answers"></div>
+    <div class="fb" id="fb"><div class="t" id="fbt"></div><div id="fbx"></div><div class="s" id="fbs"></div></div>
+    <button class="go hide" id="next">Question suivante →</button>
+  </section>
+
+  <!-- ===== RÉSULTAT ===== -->
+  <section id="end" class="hide">
+    <div class="big" id="endpct"></div>
+    <div class="msg" id="endmsg"></div>
+    <div class="pts" id="endpts"></div>
+    <div id="misses"></div>
+    <div class="row" style="margin-top:20px">
+      <button class="go" id="again" style="flex:1">🔁 Rejouer</button>
+      <button class="go ghost" id="tohome" style="flex:1">🏠 Accueil</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const Q = window.QCM_QUESTIONS || [], META = window.QCM_META || { matieres:{} };
+const KEY = "qcm_supdepub_stats_v1";
+let S = JSON.parse(localStorage.getItem(KEY) || '{"q":{},"best":{},"games":0}');
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const emoji = m => META.matieres[m] || "📚";
+
+let choice = { mat: "Global", nb: 10, mode: "normal" };
+let run = null;
+
+/* ---------- ACCUEIL ---------- */
+function mastery(list) {
+  const seen = list.filter(q => S.q[q.id]); if (!list.length) return 0;
+  const ok = list.filter(q => { const s = S.q[q.id]; return s && s.ok > s.ko; }).length;
+  return Math.round(ok / list.length * 100);
+}
+function renderHome() {
+  const fresh = Q.filter(q => q.semaine === META.semaine).length;
+  $("meta").textContent = `${Q.length} questions · ${Object.keys(META.matieres).length} matières · semaine du ${new Date(META.semaine || META.derniere_maj).toLocaleDateString("fr-FR")}` +
+    (fresh && fresh < Q.length ? ` · ${fresh} nouvelles cette semaine ✨` : "") + " · la moitié est renouvelée chaque dimanche";
+  const answered = Object.values(S.q).reduce((n, s) => n + s.ok + s.ko, 0);
+  const good = Object.values(S.q).reduce((n, s) => n + s.ok, 0);
+  $("stats").innerHTML = `
+    <div class="chip"><b>${S.games}</b>parties jouées</div>
+    <div class="chip"><b>${answered ? Math.round(good / answered * 100) : 0} %</b>de bonnes réponses</div>
+    <div class="chip"><b>${mastery(Q)} %</b>du programme maîtrisé</div>
+    <div class="chip"><b>${errorsOf(Q).length}</b>questions à revoir</div>`;
+  const mats = ["Global", ...Object.keys(META.matieres)];
+  $("mats").innerHTML = mats.map(m => {
+    const list = m === "Global" ? Q : Q.filter(q => q.matiere === m);
+    if (!list.length && m !== "Global") return "";
+    const best = S.best[m] != null ? ` · record ${S.best[m]} %` : "";
+    return `<button class="mat ${choice.mat === m ? "sel" : ""}" data-m="${m}">
+      <div class="e">${m === "Global" ? "🌍" : emoji(m)}</div><div class="n">${m === "Global" ? "Toutes les matières" : m}</div>
+      <div class="d">${list.length} questions${best}</div><div class="bar"><i style="width:${mastery(list)}%"></i></div></button>`;
+  }).join("");
+  document.querySelectorAll(".mat").forEach(b => b.onclick = () => { choice.mat = b.dataset.m; renderHome(); });
+  $("nbs").innerHTML = [5, 10, 20, 0].map(n => `<button class="pill ${choice.nb === n ? "sel" : ""}" data-n="${n}">${n || "Toutes"}</button>`).join("");
+  document.querySelectorAll("#nbs .pill").forEach(b => b.onclick = () => { choice.nb = +b.dataset.n; renderHome(); });
+  const modes = [["normal", "🎲 Normal"], ["errors", "🎯 Réviser mes erreurs"], ["new", "✨ Jamais vues"]];
+  $("modes").innerHTML = modes.map(([k, l]) => `<button class="pill ${choice.mode === k ? "sel" : ""}" data-k="${k}">${l}</button>`).join("");
+  document.querySelectorAll("#modes .pill").forEach(b => b.onclick = () => { choice.mode = b.dataset.k; renderHome(); });
+  const pool = buildPool();
+  $("start").disabled = !pool.length;
+  $("start").textContent = pool.length ? `C'est parti ! 🚀  (${Math.min(pool.length, choice.nb || pool.length)} questions)` : "Aucune question pour ce choix";
+}
+function errorsOf(list) { return list.filter(q => { const s = S.q[q.id]; return s && s.ko > 0 && s.ko >= s.ok; }); }
+function buildPool() {
+  let list = choice.mat === "Global" ? Q : Q.filter(q => q.matiere === choice.mat);
+  if (choice.mode === "errors") list = errorsOf(list);
+  if (choice.mode === "new") list = list.filter(q => !S.q[q.id]);
+  // les questions ratées ou jamais vues sortent un peu plus souvent
+  return shuffle(list).sort((a, b) => weight(b) - weight(a) + (Math.random() - .5) * 2);
+}
+function weight(q) { const s = S.q[q.id]; if (!s) return 1; return (s.ko - s.ok) * .5; }
+
+/* ---------- QUIZ ---------- */
+function start() {
+  const pool = buildPool();
+  const list = choice.nb ? pool.slice(0, choice.nb) : pool;
+  run = { list, i: 0, score: 0, pts: 0, streak: 0, bestStreak: 0, missed: [] };
+  show("quiz"); ask();
+}
+function ask() {
+  const q = run.list[run.i];
+  $("qnum").textContent = `Question ${run.i + 1} / ${run.list.length}`;
+  $("progbar").style.width = `${run.i / run.list.length * 100}%`;
+  $("qtag").textContent = `${emoji(q.matiere)} ${q.matiere}`;
+  $("qtext").textContent = q.q;
+  $("streak").innerHTML = run.streak >= 2 ? `<span class="combo">🔥 x${run.streak}</span>` : "";
+  $("score").textContent = run.pts;
+  const order = shuffle(q.choix.map((c, idx) => ({ c, idx })));
+  $("answers").innerHTML = order.map((o, n) => `<button class="a" data-i="${o.idx}"><span class="k">${n + 1}</span><span>${o.c}</span></button>`).join("");
+  document.querySelectorAll(".a").forEach(b => b.onclick = () => answer(b));
+  $("fb").style.display = "none"; $("next").classList.add("hide");
+  run.locked = false;
+}
+function answer(btn) {
+  if (run.locked) return; run.locked = true;
+  const q = run.list[run.i], good = +btn.dataset.i === q.bonne;
+  document.querySelectorAll(".a").forEach(b => { b.disabled = true; if (+b.dataset.i === q.bonne) b.classList.add("ok"); });
+  S.q[q.id] = S.q[q.id] || { ok: 0, ko: 0 };
+  if (good) {
+    S.q[q.id].ok++; run.score++; run.streak++; run.bestStreak = Math.max(run.bestStreak, run.streak);
+    const gain = 10 + (run.streak >= 3 ? 5 * (run.streak - 2) : 0); run.pts += gain;
+    pop(run.streak >= 3 ? `🔥 Combo x${run.streak} +${gain}` : `+${gain}`);
+  } else {
+    S.q[q.id].ko++; btn.classList.add("ko"); run.streak = 0; run.missed.push(q);
+  }
+  save();
+  $("fb").className = "fb" + (good ? "" : " ko"); $("fb").style.display = "block";
+  $("fbt").textContent = good ? ["✅ Bien joué !", "✅ Exact !", "✅ Parfait !", "✅ Bonne réponse !"][Math.floor(Math.random() * 4)] : `❌ La bonne réponse : ${q.choix[q.bonne]}`;
+  $("fbx").textContent = q.explication;
+  $("fbs").textContent = `📎 Cours : ${q.source}`;
+  $("score").textContent = run.pts;
+  $("streak").innerHTML = run.streak >= 2 ? `<span class="combo">🔥 x${run.streak}</span>` : "";
+  $("next").classList.remove("hide");
+  $("next").textContent = run.i + 1 < run.list.length ? "Question suivante →" : "Voir mon résultat 🏁";
+}
+function next() { run.i++; if (run.i < run.list.length) ask(); else finish(); }
+function pop(t) { const d = document.createElement("div"); d.className = "pop"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 800); }
+
+/* ---------- FIN ---------- */
+function finish() {
+  const pct = Math.round(run.score / run.list.length * 100);
+  S.games++;
+  const key = choice.mat; const record = S.best[key] == null || pct > S.best[key];
+  if (choice.mode === "normal" && run.list.length >= 5 && record) S.best[key] = pct;
+  save();
+  $("endpct").textContent = `${run.score} / ${run.list.length}`;
+  $("endmsg").textContent = pct === 100 ? "🏆 Sans faute ! Tu maîtrises." : pct >= 80 ? "🌟 Excellent !" : pct >= 60 ? "👍 Pas mal du tout !" : pct >= 40 ? "📖 C'est un début, on révise ?" : "💪 Courage, ça va rentrer !";
+  $("endpts").innerHTML = `${run.pts} points · meilleure série 🔥 ${run.bestStreak}` + (choice.mode === "normal" && run.list.length >= 5 && record ? " · <b>nouveau record !</b>" : "");
+  $("misses").innerHTML = run.missed.length ? `<h2>À revoir (${run.missed.length})</h2>` + run.missed.map(q =>
+    `<div class="miss">${emoji(q.matiere)} ${q.q}<div class="g">✔ ${q.choix[q.bonne]}</div></div>`).join("") : "";
+  show("end");
+  if (pct >= 80) confetti();
+}
+function confetti() {
+  const e = ["🎉", "✨", "🎊", "⭐", "🟣", "🟡"];
+  for (let i = 0; i < 40; i++) { const d = document.createElement("div"); d.className = "conf"; d.textContent = e[i % e.length];
+    d.style.left = Math.random() * 100 + "vw"; d.style.animationDuration = 2 + Math.random() * 2 + "s"; d.style.animationDelay = Math.random() * .6 + "s";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 5000); }
+}
+
+/* ---------- NAVIGATION ---------- */
+function show(id) { ["home", "quiz", "end"].forEach(s => $(s).classList.toggle("hide", s !== id)); window.scrollTo(0, 0); if (id === "home") renderHome(); }
+$("start").onclick = start; $("next").onclick = next;
+$("again").onclick = start; $("tohome").onclick = () => show("home");
+$("export").onclick = () => {
+  const data = { exporte_le: new Date().toISOString(), semaine: META.semaine, parties: S.games,
+    questions: Q.map(q => ({ id: q.id, matiere: q.matiere, q: q.q, ok: (S.q[q.id] || {}).ok || 0, ko: (S.q[q.id] || {}).ko || 0 })) };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = `qcm-resultats-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  pop("📤 Exporté dans Téléchargements");
+};
+$("reset").onclick = () => { if (confirm("Effacer toutes tes statistiques et records ?")) { S = { q: {}, best: {}, games: 0 }; save(); renderHome(); } };
+document.addEventListener("keydown", e => {
+  if ($("quiz").classList.contains("hide")) return;
+  const btns = document.querySelectorAll(".a");
+  if (!run.locked && ["1", "2", "3", "4"].includes(e.key) && btns[+e.key - 1]) answer(btns[+e.key - 1]);
+  else if (run.locked && e.key === "Enter") { e.preventDefault(); next(); }
+});
+renderHome();
+</script>
+</body>
+</html>
