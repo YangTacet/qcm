@@ -142,6 +142,17 @@
   .fb .t { font-family:var(--dotf); font-weight:800; margin-bottom:8px; font-size:22px; text-transform:uppercase; }
   .fb.ko .t { color:var(--red); }
   .fb .s { font-family:var(--mono); color:var(--mut); font-size:11px; margin-top:10px; text-transform:uppercase; letter-spacing:.06em; }
+  /* signalement discret, sous la correction */
+  .sig { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; font-family:var(--mono); font-size:10px;
+         text-transform:uppercase; letter-spacing:.08em; color:#ffffff59; }
+  .sig > span { margin-right:4px; }
+  .sig button { background:none; border:1px dashed #ffffff2e; color:#ffffff73; font:inherit; letter-spacing:inherit; text-transform:inherit;
+                padding:5px 10px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+                transition: color .18s var(--ease), border-color .18s var(--ease); }
+  .sig button::before { content:""; width:5px; height:5px; border-radius:50%; border:1px solid currentColor; }
+  .sig button[aria-pressed="true"] { color:#fff; border-style:solid; border-color:var(--red); }
+  .sig button[aria-pressed="true"]::before { background:var(--red); border-color:var(--red); }
+  @media (hover:hover) { .sig button:hover { color:#fff; border-color:#ffffff66; } }
   .combo { color:var(--red); font-family:var(--dotf); font-weight:800; font-size:16px; }
   .pop { position:fixed; left:50%; top:40%; transform:translate(-50%,-50%); font-family:var(--dotf); font-size:56px; z-index:40;
          font-weight:800; text-transform:uppercase; pointer-events:none; animation:pop .8s steps(8) forwards; color:#fff; white-space:nowrap; }
@@ -193,7 +204,7 @@
     .band .in { padding:12px 16px; }
     h1 { font-size:clamp(40px, 13.5vw, 64px); }
     .go { font-size:18px; padding:18px 14px; letter-spacing:.03em; }
-    .q { padding:20px; font-size:21px; }
+    .q { padding:20px 34px 20px 20px; font-size:21px; }
     .a { font-size:16px; padding:12px 14px; }
     .pop { font-size:40px; }
     .big { font-size:clamp(84px, 30vw, 140px); }
@@ -248,6 +259,12 @@
     <div class="q" id="qtext"></div>
     <div class="ans" id="answers"></div>
     <div class="fb" id="fb"><div class="t" id="fbt"></div><div id="fbx"></div><div class="s" id="fbs"></div></div>
+    <div class="sig hide" id="sig" role="group" aria-label="Signaler un problème sur cette question">
+      <span>Signaler</span>
+      <button type="button" data-s="inutile" aria-pressed="false">Inutile</button>
+      <button type="button" data-s="formulation" aria-pressed="false">Mal formulée</button>
+      <button type="button" data-s="fausse" aria-pressed="false">Réponse fausse</button>
+    </div>
     <button class="go hide" id="next">Question suivante →</button>
   </section>
 
@@ -268,6 +285,7 @@
 const Q = window.QCM_QUESTIONS || [], META = window.QCM_META || { matieres:{} };
 const KEY = "qcm_supdepub_stats_v1";
 let S = JSON.parse(localStorage.getItem(KEY) || '{"q":{},"best":{},"games":0}');
+S.sig = S.sig || {};
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const $ = id => document.getElementById(id);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -340,7 +358,7 @@ function ask() {
   const order = shuffle(q.choix.map((c, idx) => ({ c, idx })));
   $("answers").innerHTML = order.map((o, n) => `<button class="a" data-i="${o.idx}"><span class="k">${n + 1}</span><span>${o.c}</span></button>`).join("");
   document.querySelectorAll(".a").forEach(b => b.onclick = () => answer(b));
-  $("fb").style.display = "none"; $("next").classList.add("hide");
+  $("fb").style.display = "none"; $("next").classList.add("hide"); $("sig").classList.add("hide");
   run.locked = false;
 }
 function answer(btn) {
@@ -363,6 +381,9 @@ function answer(btn) {
   $("score").textContent = run.pts;
   $("streak").innerHTML = run.streak >= 2 ? `<span class="combo">● x${run.streak}</span>` : "";
   $("next").classList.remove("hide");
+  const sg = S.sig[q.id] || {};
+  document.querySelectorAll("#sig button").forEach(b => b.setAttribute("aria-pressed", sg[b.dataset.s] ? "true" : "false"));
+  $("sig").classList.remove("hide");
   $("next").textContent = run.i + 1 < run.list.length ? "Question suivante →" : "Voir mon résultat →";
 }
 function next() { run.i++; if (run.i < run.list.length) ask(); else finish(); }
@@ -394,15 +415,23 @@ function confetti() {
 function show(id) { ["home", "quiz", "end"].forEach(s => $(s).classList.toggle("hide", s !== id)); window.scrollTo(0, 0); if (id === "home") renderHome(); }
 $("start").onclick = start; $("next").onclick = next;
 $("again").onclick = start; $("tohome").onclick = () => show("home");
+document.querySelectorAll("#sig button").forEach(b => b.onclick = () => {
+  const q = run.list[run.i], k = b.dataset.s, sg = S.sig[q.id] = S.sig[q.id] || {};
+  if (sg[k]) delete sg[k]; else sg[k] = new Date().toISOString().slice(0, 10);
+  if (!Object.keys(sg).length) delete S.sig[q.id];
+  save(); b.setAttribute("aria-pressed", sg[k] ? "true" : "false");
+  if (sg[k]) pop("Signalé");
+});
 $("export").onclick = () => {
   const data = { exporte_le: new Date().toISOString(), semaine: META.semaine, parties: S.games,
+    signalements: Object.entries(S.sig).map(([id, sg]) => { const q = Q.find(x => x.id === id) || {}; return { id, matiere: q.matiere, q: q.q, reponse: q.choix ? q.choix[q.bonne] : undefined, ...sg }; }),
     questions: Q.map(q => ({ id: q.id, matiere: q.matiere, q: q.q, ok: (S.q[q.id] || {}).ok || 0, ko: (S.q[q.id] || {}).ko || 0 })) };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
   a.download = `qcm-resultats-${new Date().toISOString().slice(0, 10)}.json`; a.click();
   pop("Exporté");
 };
-$("reset").onclick = () => { if (confirm("Effacer toutes tes statistiques et records ?")) { S = { q: {}, best: {}, games: 0 }; save(); renderHome(); } };
+$("reset").onclick = () => { if (confirm("Effacer toutes tes statistiques et records ?")) { S = { q: {}, best: {}, games: 0, sig: S.sig }; save(); renderHome(); } };
 document.addEventListener("keydown", e => {
   if ($("quiz").classList.contains("hide")) return;
   const btns = document.querySelectorAll(".a");
