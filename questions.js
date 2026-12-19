@@ -34,14 +34,14 @@ window.QCM_META = {
   "semaine": "2026-12-18",
   "taille_banque": 50,
   "matieres": {
-    "Séminaire Page 42": "📖",
-    "DA graphique": "🎨",
-    "Narration": "✍️",
-    "PAO": "🖌️",
-    "Audiovisuel": "🎬",
-    "Scénario et storyboard": "🎞️",
-    "Culture pub": "📺",
-    "Création et IA": "🤖"
+    "Séminaire Page 42": "●",
+    "DA graphique": "●",
+    "Narration": "●",
+    "PAO": "●",
+    "Audiovisuel": "●",
+    "Scénario et storyboard": "●",
+    "Culture pub": "●",
+    "Création et IA": "●"
   },
   "sources": [
     "brief 23 09 2026",
