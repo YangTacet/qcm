@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23000%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2712%27 fill=%27%23D71921%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Doto:wght@400..900&family=Space+Grotesk:wght@400..700&family=Space+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Space+Mono&display=swap" rel="stylesheet">
 <script src="questions.js"></script>
 <style>
   /* =====================================================================
@@ -223,10 +223,106 @@
     *, *::before, *::after { animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important; }
     .focus-intro, #pixfx { display:none; }
   }
+
+  /* =====================================================================
+     DA « réseau neuronal » (21/12) : fond nuit, filaments bleu glacier,
+     nœuds lumineux, accent mauve. Surcouche sur la base existante.
+     ===================================================================== */
+  :root {
+    --bg:#0a0e17; --ink:#e8f1ff; --panel:rgba(150,200,255,.045); --panel2:rgba(150,200,255,.09);
+    --line:rgba(150,200,255,.14); --line2:rgba(150,200,255,.34); --mut:#8a96aa;
+    --red:#B794FF; --blue:#96C8FF; --ok:#96C8FF; --ko:#ff8fa3; --r:16px;
+    --dotf:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --glow:0 0 0 1px rgba(150,200,255,.35), 0 0 24px -4px rgba(150,200,255,.45);
+  }
+  html { background:#0a0e17; scrollbar-color:rgba(150,200,255,.3) #0a0e17; }
+  body { background: radial-gradient(1200px 700px at 50% 20%, #142035 0%, #0a0e17 60%, #07090f 100%) fixed; }
+  body::before { display:none; }
+  #neuro { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:.42; }
+  @media (max-width:640px) { #neuro { opacity:.25; } }
+  .wrap { position:relative; z-index:1; }
+  .focus-intro, #pixfx { display:none !important; }
+  ::selection { background:rgba(183,148,255,.45); color:#fff; }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+
+  .band { backdrop-filter: blur(8px); background:rgba(10,14,23,.55); }
+  .band .rec::before { background:var(--blue); box-shadow:0 0 10px var(--blue); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.35; transform:scale(.7); } }
+
+  h1 { font-weight:700; text-transform:none; letter-spacing:-.03em; line-height:.92; color:#f2f7ff;
+       text-shadow: 0 0 40px rgba(150,200,255,.25); }
+  h1 span { color:transparent; background:linear-gradient(90deg, #96C8FF, #B794FF); -webkit-background-clip:text; background-clip:text; }
+  .chip { backdrop-filter: blur(6px); }
+  .chip b { font-weight:700; letter-spacing:-.02em; color:#f2f7ff; }
+  h2::before { background:var(--blue); box-shadow:0 0 8px var(--blue); }
+
+  .mat { backdrop-filter: blur(6px); }
+  .mat .e::before { background:#cfe3ff; }
+  .mat:hover { border-color:var(--line2); box-shadow:0 0 24px -8px rgba(150,200,255,.5); }
+  .mat.sel { background:rgba(150,200,255,.12); color:var(--ink); border-color:var(--blue); box-shadow:var(--glow); }
+  .mat.sel .e::before { background:var(--red); }
+  .mat.sel .d { color:var(--mut); }
+  .bar, .prog { -webkit-mask-image:none !important; mask-image:none !important; border-radius:99px; background:rgba(150,200,255,.12); }
+  .bar { height:3px; }
+  .bar i, .prog i { border-radius:99px; background:linear-gradient(90deg, #96C8FF, #B794FF); box-shadow:0 0 10px rgba(150,200,255,.6); }
+  .mat.sel .bar { background:rgba(150,200,255,.18); }
+  .prog { height:4px; }
+  .prog i { transition: width .6s var(--ease); }
+
+  .pill { backdrop-filter: blur(6px); }
+  .pill.sel { background:rgba(150,200,255,.14); color:#f2f7ff; border-color:var(--blue); box-shadow:var(--glow); }
+
+  .go { font-weight:700; letter-spacing:.02em; text-transform:none; color:#0a0e17;
+        background:linear-gradient(90deg, #96C8FF, #B794FF); box-shadow:0 10px 40px -12px rgba(150,200,255,.7); }
+  .go:hover { background:linear-gradient(90deg, #aed5ff, #c6aaff); box-shadow:0 10px 46px -10px rgba(183,148,255,.8); }
+  .go:disabled { background:rgba(150,200,255,.1); color:rgba(232,241,255,.4); box-shadow:none; }
+  .ghost { background:transparent; color:#e8f1ff; }
+
+  @keyframes neuroIn { 0% { opacity:0; transform:translateY(6px); } 100% { opacity:1; transform:none; } }
+
+  .top b { font-weight:700; }
+  .tag { border-color:var(--line2); backdrop-filter: blur(6px); }
+  .q { backdrop-filter: blur(8px); animation: neuroQ .7s var(--ease) both; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+  .q::after { background:var(--blue); box-shadow:0 0 10px var(--blue); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes neuroQ { 0% { opacity:0; transform:scale(.985); } 100% { opacity:1; transform:none; } }
+  .a { backdrop-filter: blur(6px); animation: neuroIn .45s var(--ease) both; }
+  .a .k { font-weight:700; color:#cfe3ff; }
+  .a:hover:not(:disabled) { border-color:var(--blue); box-shadow:0 0 20px -6px rgba(150,200,255,.55); transform:translateX(3px); }
+  .a.ok { background:rgba(150,200,255,.16); color:#f2f7ff; border-color:var(--blue); box-shadow:var(--glow); }
+  .a.ok .k { background:var(--blue); color:#0a0e17; border-color:var(--blue); }
+  .a.ko { border-color:var(--ko); background:rgba(255,143,163,.10); animation: neuroKo .4s ease; }
+  .a.ko .k { background:var(--ko); color:#0a0e17; border-color:var(--ko); }
+  @keyframes neuroKo { 25%{transform:translateX(-5px)} 50%{transform:translateX(4px)} 75%{transform:translateX(-2px)} 100%{transform:none} }
+  .fb { backdrop-filter: blur(8px); animation: neuroIn .45s var(--ease) both; }
+  .fb .t { font-weight:700; text-transform:none; color:var(--blue); }
+  .fb.ko { border-color:rgba(255,143,163,.5); }
+  .fb.ko .t { color:var(--ko); }
+  .combo { color:var(--red); font-weight:700; }
+  .pop { font-weight:700; text-transform:none; color:#e8f1ff; text-shadow:0 0 24px rgba(150,200,255,.9); animation:pop .9s var(--ease) forwards; }
+  .big { font-weight:700; letter-spacing:-.04em; color:transparent; background:linear-gradient(180deg, #f2f7ff, #96C8FF);
+         -webkit-background-clip:text; background-clip:text; text-shadow:none; }
+  .pts b { color:var(--red); }
+  .miss { backdrop-filter: blur(6px); }
+  .conf { color:var(--blue); text-shadow:0 0 10px var(--blue); }
+  .conf:nth-child(3n) { color:var(--red); }
+  .lnk { text-decoration-color:var(--blue); }
+  .sig button[aria-pressed="true"] { border-color:var(--red); }
+  .sig button[aria-pressed="true"]::before { background:var(--red); border-color:var(--red); }
+
+  /* démarrage : le réseau se construit */
+  #boot { position:fixed; inset:0; z-index:70; background:#0a0e17; pointer-events:none; }
+  #boot canvas { position:absolute; inset:0; width:100%; height:100%; }
+  #boot .t { position:absolute; left:0; right:0; bottom:16vh; text-align:center; font-family:var(--mono); font-size:12px;
+             letter-spacing:.28em; text-transform:uppercase; color:#cfe3ff; opacity:0; animation: bootT 2.6s ease forwards; }
+  #boot .t b { display:block; font-family:var(--sans); font-size:clamp(34px, 7vw, 56px); letter-spacing:-.03em; text-transform:none;
+               font-weight:700; color:#f2f7ff; margin-bottom:10px; text-shadow:0 0 30px rgba(150,200,255,.5); }
+  @keyframes bootT { 0%,25% { opacity:0; transform:translateY(8px); filter:blur(6px); } 45%,80% { opacity:1; transform:none; filter:none; } 100% { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { #boot, #neuro { display:none !important; } }
 </style>
 </head>
 <body>
-<div class="focus-intro" aria-hidden="true"><div class="box"><div class="lbl"><span>Mise au point…</span><b></b></div><div class="rule"></div><div class="name">QCM<span>Sup de pub</span></div></div></div>
+<div id="boot" aria-hidden="true"><canvas></canvas><div class="t"><b>QCM Sup de pub</b>connexion des neurones…</div></div>
+<canvas id="neuro" aria-hidden="true"></canvas>
 <header class="band"><div class="in"><span class="rec">QCM Sup de Pub</span><span class="iso">B3 Créa · 2026-2027</span></div></header>
 <div class="wrap">
 
@@ -441,46 +537,94 @@ document.addEventListener("keydown", e => {
 renderHome();
 </script>
 
-<canvas id="pixfx" aria-hidden="true"></canvas>
 <script>
-/* Effets visuels uniquement : dissolution en points (intro + passage d'un écran à l'autre).
-   Sécurisé : quoi qu'il arrive (onglet en arrière-plan, téléphone lent), le calque est vidé à la fin. */
+/* Effets visuels uniquement : réseau neuronal (démarrage + fond animé + réactions aux réponses). */
 (() => {
-  const cv = document.getElementById("pixfx"), intro = document.querySelector(".focus-intro");
-  const endIntro = () => { if (intro) intro.style.display = "none"; };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !cv.getContext) { endIntro(); cv.remove(); return; }
-  const cx = cv.getContext("2d"), COLORS = ["#ffffff", "#D71921", "#ffffff"];
-  let run = 0, busy = false;
-  function clear() { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cv.style.visibility = "hidden"; }
-  function sweep(mode, dur, done) {           // "in" = l'écran se couvre de points, "out" = ils disparaissent
-    const id = ++run, W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
-    const S = Math.max(16, Math.round(Math.min(W, H) / 20));            // taille d'un point (px CSS)
-    const cols = Math.ceil(W / S), rows = Math.ceil(H / S);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cx.setTransform(dpr * S, 0, 0, dpr * S, 0, 0);
-    cv.style.visibility = "visible";
-    const cells = []; for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) cells.push([x, y, Math.random() + y / rows * .6]);
-    cells.sort((p, q) => p[2] - q[2]);
-    const edge = cols * 2, t0 = performance.now();
-    const dot = (c, col) => { cx.fillStyle = col; cx.beginPath(); cx.arc(c[0] + .5, c[1] + .5, .4, 0, 7); cx.fill(); };
-    const finish = () => { if (id !== run) return; run++; if (mode === "out") clear(); done && done(); };
-    setTimeout(finish, dur + 400);                                       // filet de sécurité
-    (function f(now) {
-      if (id !== run) return;
-      const k = Math.max(0, Math.min(1, (now - t0) / dur)), n = Math.floor(cells.length * k);
-      cx.clearRect(0, 0, cols, rows);
-      if (mode === "in") { cx.fillStyle = "#000"; for (let i = 0; i < n; i++) { const c = cells[i]; if (i > n - edge) dot(c, COLORS[i % 3]); else cx.fillRect(c[0], c[1], 1, 1); } }
-      else { for (let i = n; i < cells.length; i++) { const c = cells[i]; if (i < n + cols) dot(c, COLORS[i % 3]); else { cx.fillStyle = "#000"; cx.fillRect(c[0], c[1], 1, 1); } } }
-      if (k < 1) requestAnimationFrame(f); else finish();
-    })(t0);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const boot = document.getElementById("boot"), bg = document.getElementById("neuro");
+  if (reduce) { boot && boot.remove(); return; }
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  function reseau(N) {
+    const nodes = [{ x: 0, y: 0, z: 0, m: 0 }];
+    for (let i = 1; i < N; i++) { const s = rnd() < 0.7 ? 0.55 : 1.2; nodes.push({ x: gauss() * s, y: gauss() * s * 0.75, z: gauss() * s, m: rnd() < 0.08 ? 1 : 0 }); }
+    const edges = [], seen = new Set();
+    nodes.forEach((a, i) => {
+      const near = nodes.map((b, j) => [j, (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2]).filter(e => e[0] !== i).sort((p, q) => p[1] - q[1]);
+      for (let m = 0; m < (i ? 2 + (rnd() < 0.35) : 8); m++) {
+        const j = near[m][0], k = i < j ? i + "-" + j : j + "-" + i; if (seen.has(k)) continue; seen.add(k);
+        edges.push({ a: i, b: j, c: [(rnd() - .5) * .35, (rnd() - .5) * .35, (rnd() - .5) * .35] });
+      }
+    });
+    const adj = nodes.map(() => []); edges.forEach(e => { adj[e.a].push(e.b); adj[e.b].push(e.a); });
+    const d = nodes.map(() => 99); d[0] = 0; const q = [0];
+    while (q.length) { const i = q.shift(); for (const j of adj[i]) if (d[j] === 99) { d[j] = d[i] + 1; q.push(j); } }
+    nodes.forEach((n, i) => n.d = d[i]); edges.forEach(e => e.d = Math.min(d[e.a], d[e.b]));
+    return { nodes, edges, maxD: Math.max(...d.filter(x => x < 99)) };
   }
-  // intro : l'écran noir se dissout en points à la fin de la mise au point
-  setTimeout(() => { endIntro(); if (document.hidden) { clear(); return; } sweep("out", 650); }, 2200);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { run++; clear(); busy = false; endIntro(); } });
-  // passage d'un écran à l'autre : petite vague de points
-  function flash() { if (busy) return; busy = true; sweep("in", 160, () => sweep("out", 300, () => busy = false)); setTimeout(() => busy = false, 1200); }
-  ["start", "again", "tohome"].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener("click", flash); });
-  const nx = document.getElementById("next");
-  if (nx) nx.addEventListener("click", () => { if (/quiz|résultat/i.test(nx.textContent) && !document.getElementById("end").classList.contains("hide")) flash(); });
+  function moteur(cv, N, opts) {
+    const cx = cv.getContext("2d"), net = reseau(N); let W, H, dpr;
+    const taille = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; };
+    taille(); addEventListener("resize", taille);
+    const pulses = Array.from({ length: 40 }, () => ({ e: Math.floor(rnd() * net.edges.length), o: rnd(), v: .5 + rnd() }));
+    return function draw(t, o) {        // o = { grow, camZ, vis, flash, flashCol }
+      const R = Math.min(W, H) * (opts.scale || 0.42), rot = .3 + t * (opts.spin || .12), tilt = .32;
+      const cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
+      const proj = (x, y, z) => { const x1 = x * cr + z * sr, z1 = -x * sr + z * cr, y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+        const dz = o.camZ - z2; if (dz < .08) return null; const s = 1.6 / dz; return [W / 2 + x1 * R * s, H * (opts.cy || .5) + y2 * R * s, s]; };
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalCompositeOperation = "source-over"; cx.clearRect(0, 0, W, H);
+      cx.globalCompositeOperation = "lighter";
+      const col = o.flashCol || "150,200,255", f = o.flash || 0;
+      for (const e of net.edges) {
+        const k = Math.max(0, Math.min(1, o.grow - e.d - .2)); if (k <= 0) continue;
+        const A = net.nodes[net.nodes[e.a].d <= net.nodes[e.b].d ? e.a : e.b], B = net.nodes[A === net.nodes[e.a] ? e.b : e.a];
+        const mx = (A.x + B.x) / 2 + e.c[0], my = (A.y + B.y) / 2 + e.c[1], mz = (A.z + B.z) / 2 + e.c[2];
+        cx.beginPath(); let ok = true;
+        for (let s = 0; s <= 8; s++) { const u = s / 8 * k, a = (1 - u) ** 2, b = 2 * (1 - u) * u, c = u * u;
+          const p = proj(a * A.x + b * mx + c * B.x, a * A.y + b * my + c * B.y, a * A.z + b * mz + c * B.z);
+          if (!p || p[2] > 2.4) { ok = false; break; } s ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); }
+        if (!ok) continue;
+        cx.strokeStyle = `rgba(${col},${(0.22 + f * 0.5) * o.vis})`; cx.lineWidth = 0.8 + f; cx.stroke();
+      }
+      for (const pu of pulses) { const e = net.edges[pu.e]; if (o.grow < e.d + 1) continue;
+        const u = (pu.o + t * pu.v * .4) % 1, A = net.nodes[e.a], B = net.nodes[e.b];
+        const mx = (A.x + B.x) / 2 + e.c[0], my = (A.y + B.y) / 2 + e.c[1], mz = (A.z + B.z) / 2 + e.c[2];
+        const a = (1 - u) ** 2, b = 2 * (1 - u) * u, c = u * u, p = proj(a * A.x + b * mx + c * B.x, a * A.y + b * my + c * B.y, a * A.z + b * mz + c * B.z);
+        if (!p) continue; const r = 7 * p[2], g = cx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+        g.addColorStop(0, `rgba(235,245,255,${.8 * o.vis})`); g.addColorStop(1, "rgba(150,200,255,0)"); cx.fillStyle = g; cx.beginPath(); cx.arc(p[0], p[1], r, 0, 7); cx.fill(); }
+      net.nodes.forEach((n, i) => { const p = proj(n.x, n.y, n.z); if (!p) return; const k = Math.max(0, Math.min(1, (o.grow - n.d) * 1.5)); if (!k) return;
+        const c = n.m ? "183,148,255" : col, r = (i ? (n.m ? 3 : 1.6) : 6) * p[2] * (1 + f), g = cx.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * 6);
+        g.addColorStop(0, `rgba(${c},${.55 * k * o.vis})`); g.addColorStop(1, `rgba(${c},0)`); cx.fillStyle = g; cx.beginPath(); cx.arc(p[0], p[1], r * 6, 0, 7); cx.fill();
+        cx.fillStyle = `rgba(235,245,255,${.9 * k * o.vis})`; cx.beginPath(); cx.arc(p[0], p[1], Math.max(.6, r * .45), 0, 7); cx.fill(); });
+    };
+  }
+  const clamp = t => Math.max(0, Math.min(1, t)), ease = t => 1 - Math.pow(1 - t, 3);
+  // 1) démarrage : le réseau pousse puis la caméra plonge
+  if (boot) {
+    const draw = moteur(boot.querySelector("canvas"), 190, { scale: .42 }); let t0 = null, done = false;
+    const end = () => { if (done) return; done = true; boot.remove(); };
+    const loop = now => { if (done) return; if (t0 === null) t0 = now; const t = (now - t0) / 1000;
+      const fin = clamp((t - 2.0) / 0.9), e = ease(fin);
+      draw(t, { grow: t / 1.5 * 9, camZ: 3.6 - e * 3, vis: Math.pow(1 - fin, 1.4) });
+      boot.style.opacity = String(1 - clamp((fin - .35) / .65));
+      if (t < 2.9) requestAnimationFrame(loop); else end(); };
+    requestAnimationFrame(loop); setTimeout(end, 4500);
+    addEventListener("pointerdown", end, { once: true });
+  }
+  // 2) fond : réseau qui respire derrière l'interface, réagit aux réponses
+  if (bg) {
+    const draw = moteur(bg, 130, { scale: .55, spin: .04, cy: .45 });
+    let flash = 0, flashCol = null, last = 0;
+    const loop = now => { const t = now / 1000; flash = Math.max(0, flash - (t - last) * 1.6); last = t;
+      if (!document.hidden) draw(t, { grow: 99, camZ: 3.6, vis: 1, flash, flashCol: flash > 0 ? flashCol : null });
+      requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    document.addEventListener("click", ev => {
+      const a = ev.target.closest && ev.target.closest(".a"); if (!a) return;
+      setTimeout(() => { if (a.classList.contains("ok")) { flash = 1; flashCol = "150,200,255"; }
+                         else if (a.classList.contains("ko")) { flash = .8; flashCol = "255,143,163"; } }, 0);
+    });
+  }
 })();
 </script>
 </body>
