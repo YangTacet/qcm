@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QCM Sup de pub</title>
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0a0e17">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="QCM">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23000%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2712%27 fill=%27%23D71921%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230a0e17%27/%3E%3Cpath d=%27M32 32 14 18M32 32 50 16M32 32 48 48M32 32 16 46%27 stroke=%27%2396C8FF%27 stroke-width=%273%27 stroke-linecap=%27round%27 opacity=%27.7%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%279%27 fill=%27%23fff%27/%3E%3Ccircle cx=%2750%27 cy=%2716%27 r=%275%27 fill=%27%23B794FF%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Space+Mono&display=swap" rel="stylesheet">
@@ -318,12 +319,39 @@
                font-weight:700; color:#f2f7ff; margin-bottom:10px; text-shadow:0 0 30px rgba(150,200,255,.5); }
   @keyframes bootT { 0%,25% { opacity:0; transform:translateY(8px); filter:blur(6px); } 45%,80% { opacity:1; transform:none; filter:none; } 100% { opacity:0; } }
   @media (prefers-reduced-motion: reduce) { #boot, #neuro { display:none !important; } }
+
+  /* ---------- Passe qualité 22/12 (Web Interface Guidelines + Anti UI Slop) ---------- */
+  html { color-scheme: dark; }
+  @media (pointer: fine) { html { overscroll-behavior: none; } }
+  h1, h2, .q, .msg { text-wrap: balance; }
+  .chip b, #score, .top, .big, .pts, #qnum, .tdb-score { font-variant-numeric: tabular-nums; }
+  /* lisibilité : les panneaux masquent davantage le réseau qui passe derrière */
+  .q { background: rgba(14,20,34,.86); }
+  .a { background: rgba(12,17,29,.82); }
+  .fb { background: rgba(12,17,29,.9); }
+  .a.ok { background: rgba(28,44,70,.92); }
+  .a.ko { background: rgba(48,22,32,.9); }
+  /* réponses non choisies : atténuées mais encore lisibles */
+  .a:disabled:not(.ok):not(.ko) { opacity: .55; }
+  /* boutons « Signaler » : plus lisibles et plus faciles à toucher */
+  .sig { font-size: 11px; color: var(--mut); }
+  .sig button { color: #c3cfe0; border-color: rgba(150,200,255,.28); padding: 7px 11px; min-height: 32px; }
+  @media (hover:hover) { .sig button:hover { color: #fff; border-color: rgba(150,200,255,.6); } }
+  .sig button:focus-visible, .lnk:focus-visible, .pill:focus-visible, .mat:focus-visible, .a:focus-visible, .go:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .fin { margin-top: 20px; } .fin .go { flex: 1; }
+  /* bouton pause du fond animé (une animation de plus de 5 s doit pouvoir s'arrêter) */
+  .band .in { align-items: center; }
+  .pause-fond { margin-left: 14px; width: 30px; height: 26px; border-radius: 8px; border: 1px solid rgba(150,200,255,.25); background: transparent;
+    color: #cfe3ff; font-size: 9px; letter-spacing: -1px; cursor: pointer; }
+  .pause-fond:hover { border-color: rgba(150,200,255,.6); }
+  .pause-fond[aria-pressed="true"] { color: #0a0e17; background: var(--blue); border-color: var(--blue); }
+  body.fond-pause #neuro { opacity: .25 !important; }
 </style>
 </head>
 <body>
 <div id="boot" aria-hidden="true"><canvas></canvas><div class="t"><b>QCM Sup de pub</b>connexion des neurones…</div></div>
 <canvas id="neuro" aria-hidden="true"></canvas>
-<header class="band"><div class="in"><span class="rec">QCM Sup de Pub</span><span class="iso">B3 Créa · 2026-2027</span></div></header>
+<header class="band"><div class="in"><span class="rec">QCM Sup de Pub</span><span class="iso">B3 Créa · 2026-2027</span><button type="button" class="pause-fond" id="pausefond" aria-pressed="false" aria-label="Mettre en pause l'animation de fond">❚❚</button></div></header>
 <div class="wrap">
 
   <!-- ===== ACCUEIL ===== -->
@@ -349,12 +377,12 @@
 
   <!-- ===== QUIZ ===== -->
   <section id="quiz" class="hide">
-    <div class="top"><span id="qnum"></span><span><span id="streak"></span> · <b id="score">0</b> pts</span></div>
+    <div class="top"><span id="qnum"></span><span><span id="streak"></span><b id="score">0</b> pts</span></div>
     <div class="prog"><i id="progbar"></i></div>
     <span class="tag" id="qtag"></span>
-    <div class="q" id="qtext"></div>
+    <div class="q" id="qtext" role="heading" aria-level="2"></div>
     <div class="ans" id="answers"></div>
-    <div class="fb" id="fb"><div class="t" id="fbt"></div><div id="fbx"></div><div class="s" id="fbs"></div></div>
+    <div class="fb" id="fb" aria-live="polite"><div class="t" id="fbt"></div><div id="fbx"></div><div class="s" id="fbs"></div></div>
     <div class="sig hide" id="sig" role="group" aria-label="Signaler un problème sur cette question">
       <span>Signaler</span>
       <button type="button" data-s="inutile" aria-pressed="false">Inutile</button>
@@ -370,9 +398,9 @@
     <div class="msg" id="endmsg"></div>
     <div class="pts" id="endpts"></div>
     <div id="misses"></div>
-    <div class="row" style="margin-top:20px">
-      <button class="go" id="again" style="flex:1">Rejouer</button>
-      <button class="go ghost" id="tohome" style="flex:1">Accueil</button>
+    <div class="row fin">
+      <button class="go" id="again">Rejouer</button>
+      <button class="go ghost" id="tohome">Retour à l'accueil</button>
     </div>
   </section>
 </div>
@@ -449,7 +477,7 @@ function ask() {
   $("progbar").style.width = `${run.i / run.list.length * 100}%`;
   $("qtag").textContent = `${emoji(q.matiere)} ${q.matiere}`;
   $("qtext").textContent = q.q;
-  $("streak").innerHTML = run.streak >= 2 ? `<span class="combo">● x${run.streak}</span>` : "";
+  $("streak").innerHTML = run.streak >= 2 ? `<span class="combo">● x${run.streak}</span> · ` : "";
   $("score").textContent = run.pts;
   const order = shuffle(q.choix.map((c, idx) => ({ c, idx })));
   $("answers").innerHTML = order.map((o, n) => `<button class="a" data-i="${o.idx}"><span class="k">${n + 1}</span><span>${o.c}</span></button>`).join("");
@@ -475,7 +503,7 @@ function answer(btn) {
   $("fbx").textContent = q.explication;
   $("fbs").textContent = `Cours · ${q.source}`;
   $("score").textContent = run.pts;
-  $("streak").innerHTML = run.streak >= 2 ? `<span class="combo">● x${run.streak}</span>` : "";
+  $("streak").innerHTML = run.streak >= 2 ? `<span class="combo">● x${run.streak}</span> · ` : "";
   $("next").classList.remove("hide");
   const sg = S.sig[q.id] || {};
   document.querySelectorAll("#sig button").forEach(b => b.setAttribute("aria-pressed", sg[b.dataset.s] ? "true" : "false"));
@@ -616,7 +644,7 @@ renderHome();
     const draw = moteur(bg, 130, { scale: .55, spin: .04, cy: .45 });
     let flash = 0, flashCol = null, last = 0;
     const loop = now => { const t = now / 1000; flash = Math.max(0, flash - (t - last) * 1.6); last = t;
-      if (!document.hidden) draw(t, { grow: 99, camZ: 3.6, vis: 1, flash, flashCol: flash > 0 ? flashCol : null });
+      if (!document.hidden && !window.__fondPause) draw(t, { grow: 99, camZ: 3.6, vis: 1, flash, flashCol: flash > 0 ? flashCol : null });
       requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
     document.addEventListener("click", ev => {
@@ -625,6 +653,14 @@ renderHome();
                          else if (a.classList.contains("ko")) { flash = .8; flashCol = "255,143,163"; } }, 0);
     });
   }
+})();
+</script>
+<script>
+(() => {
+  const b = document.getElementById("pausefond"); if (!b) return;
+  const appliquer = on => { b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", on ? "Relancer l'animation de fond" : "Mettre en pause l'animation de fond"); b.textContent = on ? "▶" : "❚❚"; document.body.classList.toggle("fond-pause", on); window.__fondPause = on; };
+  appliquer(localStorage.getItem("qcm_fond_pause") === "1");
+  b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; localStorage.setItem("qcm_fond_pause", on ? "1" : "0"); appliquer(on); };
 })();
 </script>
 </body>
